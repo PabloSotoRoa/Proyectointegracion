@@ -1,25 +1,63 @@
-import logo from './logo.svg';
-import './App.css';
+import express from "express";
+import cors from "cors";
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 
-function App() {
-  return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
-  );
-}
+import authRoutes from "./routes/auth.js";
+import usuariosRoutes from "./routes/usuarios.js";
+import furgonesRoutes from "./routes/furgones.js";
 
-export default App;
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// Ruta a la carpeta "public"
+const publicPath = path.resolve(__dirname, "../public");
+
+// archivos estáticos (HTML, CSS, JS)
+app.use(express.static(publicPath));
+
+// Páginas principales
+app.get("/", (req, res) => {
+  res.sendFile(path.join(publicPath, "index.html"));
+});
+
+app.get("/programas", (req, res) => {
+  res.sendFile(path.join(publicPath, "programas.html"));
+});
+
+app.get("/contacto", (req, res) => {
+  res.sendFile(path.join(publicPath, "contacto.html"));
+});
+
+// ruta para la página de registro
+app.get("/registro", (req, res) => {
+  res.sendFile(path.join(publicPath, "registro.html"));
+});
+
+// Rutas API
+app.use("/api/auth", authRoutes);
+app.use("/api/usuarios", usuariosRoutes);
+app.use("/api/furgones", furgonesRoutes);
+
+// Fallback si no existe otra ruta
+app.use((req, res) => {
+  res.status(404).send("Página no encontrada");
+});
+
+export default app;
+
+
+
+
+
+
+
+
+
